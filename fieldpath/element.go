@@ -151,7 +151,7 @@ func (e PathElement) Equals(rhs PathElement) bool {
 		if rhs.Value == nil {
 			return false
 		}
-		return value.Equals(*e.Value, *rhs.Value)
+		return value.Compare(*e.Value, *rhs.Value) == 0
 	} else if rhs.Value != nil {
 		return false
 	}

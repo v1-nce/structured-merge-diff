@@ -108,24 +108,13 @@ func Equals(lhs, rhs Value) bool {
 
 // EqualsUsing uses the provided allocator and returns true iff the two values are equal.
 func EqualsUsing(a Allocator, lhs, rhs Value) bool {
-	if lhs.IsFloat() || rhs.IsFloat() {
-		var lf float64
-		if lhs.IsFloat() {
-			lf = lhs.AsFloat()
-		} else if lhs.IsInt() {
-			lf = float64(lhs.AsInt())
-		} else {
-			return false
-		}
-		var rf float64
+	if lhs.IsFloat() {
 		if rhs.IsFloat() {
-			rf = rhs.AsFloat()
-		} else if rhs.IsInt() {
-			rf = float64(rhs.AsInt())
-		} else {
-			return false
+			return lhs.AsFloat() == rhs.AsFloat()
 		}
-		return lf == rf
+		return rhs.IsInt() && intFloatEquals(rhs.AsInt(), lhs.AsFloat())
+	} else if rhs.IsFloat() {
+		return lhs.IsInt() && intFloatEquals(lhs.AsInt(), rhs.AsFloat())
 	}
 	if lhs.IsInt() {
 		if rhs.IsInt() {
@@ -229,6 +218,10 @@ func Less(lhs, rhs Value) bool {
 // Compare provides a total ordering for Value (so that they can be
 // sorted, even if they are of different types). The result will be 0 if
 // v==rhs, -1 if v < rhs, and +1 if v > rhs.
+//
+// Ints are rounded when compared with floats, so unlike Equals this can return 0
+// for large numbers that differ. Path elements rely on that: ints in stored
+// managedFields are decoded as floats and still have to match the live object.
 func Compare(lhs, rhs Value) int {
 	return CompareUsing(HeapAllocator, lhs, rhs)
 }

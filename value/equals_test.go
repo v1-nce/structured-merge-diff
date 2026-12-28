@@ -18,6 +18,7 @@ package value_test
 
 import (
 	"io/ioutil"
+	"math"
 	"path/filepath"
 	"testing"
 
@@ -35,6 +36,35 @@ func read(file string) []byte {
 		panic(err)
 	}
 	return s
+}
+
+func TestEqualsIntFloat(t *testing.T) {
+	tests := []struct {
+		name  string
+		i     int64
+		f     float64
+		equal bool
+	}{
+		{"1 and 1.0", 1, 1, true},
+		{"1 and 1.5", 1, 1.5, false},
+		{"2^53", 1 << 53, 1 << 53, true},
+		{"2^53+1 rounds to 2^53", 1<<53 + 1, 1 << 53, false},
+		{"-2^53-1 rounds to -2^53", -1<<53 - 1, -1 << 53, false},
+		{"MaxInt64 rounds to 2^63", math.MaxInt64, 1 << 63, false},
+		{"MinInt64 is -2^63", math.MinInt64, -1 << 63, true},
+		{"NaN", 1, math.NaN(), false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			i, f := value.NewValueInterface(tt.i), value.NewValueInterface(tt.f)
+			if got := value.Equals(i, f); got != tt.equal {
+				t.Errorf("Equals(%v, %v) = %v, want %v", tt.i, tt.f, got, tt.equal)
+			}
+			if got := value.Equals(f, i); got != tt.equal {
+				t.Errorf("Equals(%v, %v) = %v, want %v", tt.f, tt.i, got, tt.equal)
+			}
+		})
+	}
 }
 
 func BenchmarkEquals(b *testing.B) {

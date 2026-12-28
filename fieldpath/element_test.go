@@ -193,3 +193,22 @@ func TestPathElementLess(t *testing.T) {
 		})
 	}
 }
+
+// Stored managedFields decode ints as floats, so a large int has to match its
+// rounded float the same way in Equals and Compare.
+func TestPathElementLargeIntMatchesRoundedFloat(t *testing.T) {
+	i, f := value.NewValueInterface(int64(1<<53+1)), value.NewValueInterface(float64(1<<53))
+	for name, pes := range map[string][2]PathElement{
+		"value": {{Value: &i}, {Value: &f}},
+		"key":   {{Key: &value.FieldList{{Name: "id", Value: i}}}, {Key: &value.FieldList{{Name: "id", Value: f}}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if !pes[0].Equals(pes[1]) {
+				t.Error("expected path elements to be equal")
+			}
+			if c := pes[0].Compare(pes[1]); c != 0 {
+				t.Errorf("expected Compare to return 0, got %d", c)
+			}
+		})
+	}
+}

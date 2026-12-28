@@ -38,6 +38,13 @@ func IntCompare(lhs, rhs int64) int {
 	return 0
 }
 
+// intFloatEquals returns true iff i and f are the same number. Converting i to a
+// float can round it, so f also has to convert back to i. 2^63 overflows int64,
+// and what it converts to depends on the platform.
+func intFloatEquals(i int64, f float64) bool {
+	return float64(i) == f && f < 1<<63 && int64(f) == i
+}
+
 // Compare compares booleans. The result will be 0 if b==rhs, -1 if b <
 // rhs, and +1 if b > rhs.
 func BoolCompare(lhs, rhs bool) int {

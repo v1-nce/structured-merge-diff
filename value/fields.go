@@ -200,7 +200,8 @@ func (f FieldList) Compare(rhs FieldList) int {
 	}
 }
 
-// Equals returns true if the two fieldslist are equals, false otherwise.
+// Equals returns true if the two fieldslist are equals, false otherwise. Values
+// are matched with Compare so that it agrees with the order used by sets.
 func (f FieldList) Equals(rhs FieldList) bool {
 	if len(f) != len(rhs) {
 		return false
@@ -209,7 +210,7 @@ func (f FieldList) Equals(rhs FieldList) bool {
 		if f[i].Name != rhs[i].Name {
 			return false
 		}
-		if !Equals(f[i].Value, rhs[i].Value) {
+		if Compare(f[i].Value, rhs[i].Value) != 0 {
 			return false
 		}
 	}
